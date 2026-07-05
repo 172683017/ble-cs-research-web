@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BLE CS RESEARCH</title>
+  <style>
+    :root {
+      --bg: #f5f8fc;
+      --bg-2: #edf3fa;
+      --panel: rgba(255, 255, 255, 0.94);
+      --panel-2: #ffffff;
+      --line: #d6e0ec;
+      --ink: #15263a;
+      --muted: #5d728d;
+      --accent: #2b6df6;
+      --accent-2: #528cff;
+      --shadow: 0 20px 60px rgba(25, 46, 76, 0.10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top right, rgba(43, 109, 246, 0.10), transparent 24%),
+        radial-gradient(circle at top left, rgba(43, 109, 246, 0.08), transparent 20%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+    }
+    .page {
+      min-height: 100vh;
+      padding: 28px 28px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: flex-start;
+      gap: 18px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .brand-block {
+      min-width: 320px;
+      margin-right: 8px;
+    }
+    .brand {
+      font-size: 34px;
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+    .intro {
+      margin-top: 10px;
+      max-width: 680px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    .vendor-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-self: center;
+    }
+    .vendor-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 11px 18px;
+      width: 140px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+    .vendor-btn:hover {
+      border-color: #94b5ee;
+      transform: translateY(-1px);
+    }
+    .vendor-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 8px 22px rgba(43, 109, 246, 0.24);
+    }
+    .table-shell {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      padding: 24px 24px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .table-header h3 {
+      margin: 0;
+      font-size: 22px;
+    }
+    .table-header p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .toolbar input,
+    .toolbar select {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      background: #ffffff;
+      color: var(--ink);
+    }
+    .toolbar input {
+      width: 260px;
+    }
+    .table-wrap {
+      overflow: auto;
+      flex: 1;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    thead th {
+      text-align: left;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 16px 24px;
+      background: #f7faff;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    tbody td {
+      padding: 18px 24px;
+      border-bottom: 1px solid #e4edf7;
+      font-size: 14px;
+      line-height: 1.7;
+      vertical-align: top;
+    }
+    tbody tr:nth-child(odd) {
+      background: rgba(247, 250, 255, 0.8);
+    }
+    tbody tr:hover {
+      background: rgba(232, 241, 255, 0.92);
+    }
+    .col-direction {
+      min-width: 72px;
+      font-weight: 700;
+      color: var(--accent-2);
+    }
+    .col-summary strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--ink);
+      font-size: 15px;
+    }
+    .col-date {
+      min-width: 120px;
+      white-space: nowrap;
+      color: var(--muted);
+    }
+    .col-link a {
+      color: var(--accent);
+      text-decoration: none;
+      word-break: break-all;
+    }
+    .col-link a:hover {
+      text-decoration: underline;
+    }
+    .empty {
+      padding: 28px 24px 36px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .info-dot {
+      position: fixed;
+      right: 16px;
+      bottom: 14px;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+      box-shadow: 0 10px 24px rgba(25, 46, 76, 0.14);
+    }
+    .info-dot::after {
+      content: attr(data-tip);
+      position: absolute;
+      right: 34px;
+      bottom: 0;
+      white-space: nowrap;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(21, 38, 58, 0.92);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(4px);
+      pointer-events: none;
+      transition: 0.16s ease;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+    }
+    .info-dot:hover::after {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (max-width: 1100px) {
+      .topbar,
+      .table-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .vendor-btn {
+        width: 120px;
+      }
+      .toolbar input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div class="brand-block">
+        <div class="brand">BLE CS RESEARCH</div>
+        <div class="intro">按厂商聚合 BLE Channel Sounding 公开资料，便于快速查看不同方案在协议、芯片、生态与应用落地方向上的进展。</div>
+      </div>
+      <div class="vendor-tabs" id="vendorList"></div>
+    </div>
+    <section class="table-shell">
+      <div class="table-header">
+        <div>
+          <h3 id="tableTitle"></h3>
+          <p id="tableMeta"></p>
+        </div>
+        <div class="toolbar">
+          <select id="directionFilter">
+            <option value="">全部方向</option>
+            <option value="协议">协议</option>
+            <option value="芯片">芯片</option>
+            <option value="生态">生态</option>
+          </select>
+          <input id="searchInput" type="search" placeholder="搜索标题或摘要" />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div id="emptyState" class="empty" hidden>当前筛选条件下没有结果。</div>
+      </div>
+    </section>
+  </div>
+  <div class="info-dot" data-tip="Designed By ZD in SG · 最后更新日期：2026-07-05">i</div>
+  <script>
+    const DATA = {"vendors": ["SIG", "Silicon Labs", "NXP", "泰凌微 / Telink", "TI", "其他"], "grouped": {"Silicon Labs": [{"vendor": "Silicon Labs", "direction": "生态", "summary": "Silicon Labs Tech Talk：Explore Bluetooth Channel Sounding（HADM 用例）。页面提供演示视频与配套 Slides 下载入口，覆盖智能锁/车门禁/资产追踪等用例，并包含 APAC Mandarin（普通话）版本资源。", "date": "未知（2026-06-09）", "title": "Explore Bluetooth Channel Sounding - HADM Use Cases - Silicon Labs", "url": "https://www.silabs.com/support/training/explore-bluetooth-channel-sounding"}, {"vendor": "Silicon Labs", "direction": "芯片", "summary": "Silicon Labs 用户指南（PDF）：UG588 EFR32xG24 Channel Sounding Radio Board (BRD4198A) User's Guide，介绍 xG24-PK6036A / xG24-RB4198A 开发套件、板级特性与订购信息等。PDF 未显式标注发布日期，本次确认日期为运行日（文档页脚含 Copyright © 2024）。", "date": "未知（2026-06-09）", "title": "UG588: EFR32xG24 Channel Sounding Radio Board User's Guide (BRD4198A)", "url": "https://www.silabs.com/documents/public/user-guides/ug588-brd4198a-user-guide.pdf"}, {"vendor": "Silicon Labs", "direction": "生态", "summary": "Silicon Labs 官方开发文档 `Location Services 11.0.2 (latest)` 的 Channel Sounding 入门页明确给出当前开发入口：要求 Simplicity Studio 5 配合 SiSDK 2024.6.1 或更高版本，并列出 BRD2606A 双天线板、BRD4198A 单天线板以及 SoC Initiator / Reflector、NCP CS 与 CS Analyzer 等评估路径，说明芯科已将 BLE CS 形成可直接上手的最新平台化开发流程。页面未显式标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-06）", "title": "Getting Started with Silicon Labs Bluetooth Channel Sounding | Location Services 11.0.2 (latest)", "url": "https://docs.silabs.com/rtl-lib/latest/rtl-lib-channel-sounding-getting-started/"}, {"vendor": "Silicon Labs", "direction": "生态", "summary": "Silicon Labs 官方 `Bluetooth LE Channel Sounding Developer's Guide` 最新文档页（Location Services 11.0.2）系统整理了 CS sample applications、capabilities/configurability、logging & tools、performance metrics 与 Simplicity Studio Channel Sounding Analyzer，表明其 BLE CS 软件栈、工具链与性能评估文档已进入较完整的开发者交付阶段。页面未显式标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-06）", "title": "Bluetooth LE Channel Sounding Developer's Guide | Location Services 11.0.2 (latest)", "url": "https://docs.silabs.com/rtl-lib/latest/rtl-lib-channel-sounding-dev-guide/"}, {"vendor": "Silicon Labs", "direction": "生态", "summary": "Silicon Labs 开发者文档（Mobile Apps v3.2.0）：发布 Channel Sounding Demo，描述以 EFR32xG24 Dev Kit（BRD2606A）作为 Reflector、手机作为 Initiator 的测距演示流程，并提示手机端需具备 Channel Sounding 支持。页面未显式标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-01）", "title": "Channel Sounding Demo | Silicon Labs Mobile Apps | v3.2.0 | Silicon Labs", "url": "https://docs.silabs.com/mobile-apps/3.2.0/mobile-apps-channel-sounding-demo/"}, {"vendor": "Silicon Labs", "direction": "生态", "summary": "Silicon Labs 开发者文档（Location Services v10.0.2）：提供 Bluetooth Channel Sounding Getting Started，覆盖支持板卡（BRD2606A/BRD4198A）、Simplicity SDK 版本要求、CS Initiator/Reflector/NCP 示例与 CS Analyzer 工具链等内容。页面未显式标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-01）", "title": "Getting Started with Silicon Labs Bluetooth Channel Sounding | Location Services | v10.0.2 | Silicon Labs", "url": "https://docs.silabs.com/rtl-lib/10.0.2/rtl-lib-channel-sounding-getting-started/"}, {"vendor": "Silicon Labs", "direction": "生态", "summary": "Silicon Labs Bluetooth LE SDK Release Notes（Version 11.0.2，May 4, 2026）：在 Example and Middleware 的关键特性中新增 Channel Sounding 相关改动（Real Time Fast mode 支持 max_procedure_count=1），体现其在 BLE 6.x 生态中持续推进 CS 相关实现与兼容性。", "date": "2026-05-04", "title": "Bluetooth LE Version 11.0.2 - Release Notes (May 4, 2026) | Silicon Labs", "url": "https://docs.silabs.com/bluetooth/latest/sisdk-bt-release-notes/"}, {"vendor": "Silicon Labs", "direction": "生态", "summary": "Bluetooth Asia 2026 公开演讲 PDF：Silicon Labs 主题《Advancing Automotive PEPS with Bluetooth® LE Channel Sounding》，讨论车端多锚点架构、CS + RSSI/RTT 组合、严苛 RF 环境下的低延迟与低功耗设计，以及用于车钥匙/PEPS 的算法模式与 demo 指标。", "date": "2026-04-23", "title": "Advancing Automotive PEPS with Bluetooth® LE Channel Sounding (Bluetooth Asia 2026 PDF)", "url": "https://www.bluetoothasiaevent.com/static/upload/2026/04/30/202604309297.pdf"}, {"vendor": "Silicon Labs", "direction": "生态", "summary": "Silicon Labs Newsroom（PRNewswire）新闻稿（LAS VEGAS, Jan. 5, 2026）：CES 2026 展示内容包含 Bluetooth Channel Sounding 等 demo；并宣布 Simplicity SDK for Zephyr 的发布与 GA，强调 Zephyr 生态与 Bluetooth LE 支持。", "date": "2026-01-05", "title": "Silicon Labs Accelerates the Future of Connected Intelligence at CES 2026 (PDF)", "url": "https://news.silabs.com/2026-01-05-Silicon-Labs-Accelerates-the-Future-of-Connected-Intelligence-at-CES-2026?asPDF=1"}, {"vendor": "Silicon Labs", "direction": "芯片", "summary": "Silicon Labs 文档说明 xG24 平台支持 BLE CS，并给出硬件要求、天线/晶振约束、initiator/reflector 示例与测距质量注意事项。", "date": "2025-06-18", "title": "Bluetooth Channel Sounding with Silicon Labs", "url": "https://docs.silabs.com/bluetooth/latest/bluetooth-channel-sounding/"}, {"vendor": "Silicon Labs", "direction": "芯片", "summary": "Silicon Labs 发布 xG24L 系列，强调是面向 Bluetooth 6.0 Channel Sounding 的无线 SoC/模块路线之一，适用于电子货架标签、资产追踪、楼宇自动化等低功耗场景。", "date": "2025-01-30", "title": "Silicon Labs Extends Wireless Leader With New Products for the IoT", "url": "https://news.silabs.com/2025-01-30-Silicon-Labs-Extends-Wireless-Leader-With-New-Products-for-the-IoT"}], "NXP": [{"vendor": "NXP", "direction": "芯片", "summary": "NXP 中文「蓝牙信道探测」产品/技术概述页：介绍 RTT/PBR 流程，强调 NXP 算法与片上定位计算引擎（LCE），并列出通过蓝牙信道探测认证的 KW47 与 MCX W72 无线 MCU 及其面向汽车门禁/自动化等应用。页面未显式标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-09）", "title": "蓝牙信道探测 | NXP 半导体", "url": "https://www.nxp.com.cn/products/wireless-connectivity/bluetooth-channel-sounding%3ABLUETOOTH-CHANNEL-SOUNDING"}, {"vendor": "NXP", "direction": "生态", "summary": "NXP 数字钥匙参考系统（CCC/ICCE/ICCOA）页面：该汽车门禁参考设计使用 BLE 进行预测距/唤醒，并注明“即将支持蓝牙信道探测功能”；结合 UWB + BLE + NFC 的多技术方案，面向抗中继攻击的车端数字钥匙场景。", "date": "未知（2026-06-09）", "title": "数字钥匙参考系统(CCC/ICCE/ICCOA) | NXP 半导体", "url": "https://www.nxp.com.cn/design/design-center/development-boards-and-designs/DIGITAL-KEY-RD"}, {"vendor": "NXP", "direction": "生态", "summary": "NXP 中文“智慧生活视频”页面《蓝牙信道探测，智联新维度》：介绍 Bluetooth 6.0 引入的蓝牙信道探测（BCS）在安全低延迟厘米级测距、汽车门禁等用例中的价值，并提到 KW47/MCX W72 等器件与定位计算引擎（LCE）。页面需登录以观看视频且未显式标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-09）", "title": "蓝牙信道探测，智联新维度 | NXP 半导体", "url": "https://www.nxp.com.cn/company/about-nxp/smarter-world-videos/SMART-CONNECTIONS-BLUETOOTH-CHANNEL-SOUNDING"}, {"vendor": "NXP", "direction": "芯片", "summary": "NXP KW47 factsheet（PDF）：车规 Bluetooth LE 6.0 MCU，集成 channel sounding + Localization Compute Engine（LCE），并强调 CCC-certified、安全与车载接口（如 CAN/LIN）等卖点。", "date": "未知（2026-06-09）", "title": "Fact Sheet: Automotive-grade Bluetooth® LE 6.0 MCU with channel sounding (KW47)", "url": "https://www.nxp.jp/docs/en/fact-sheet/KW47FSA4.pdf"}, {"vendor": "NXP", "direction": "芯片", "summary": "NXP Channel Sounding 页面展示低复杂度估计（LCE）等测距处理方案，强调可在低功耗 MCU 上实现距离估计，面向汽车数字钥匙、门禁、资产定位。", "date": "未知（2026-05-10）", "title": "Bluetooth Channel Sounding", "url": "https://www.nxp.com/products/wireless-connectivity/bluetooth-channel-sounding%3ABLUETOOTH-CHANNEL-SOUNDING"}, {"vendor": "NXP", "direction": "芯片", "summary": "NXP 博文梳理 Bluetooth Channel Sounding（PBR+RTT）在汽车数字钥匙、工业/物流资产追踪与室内导航等场景的价值，并点名 KW47 与 MCX W72 支持 CS；同时强调片上 Localization Compute Engine（LCE）可加速距离计算、降低延迟与功耗。", "date": "2026-04-29", "title": "Bluetooth Channel Sounding: Revolutionizing Distance Measurement", "url": "https://www.nxp.com/company/about-nxp/smarter-world-blog/BL-BLUETOOTH-CHANNEL-SOUNDING-REVOLUTION"}, {"vendor": "NXP", "direction": "生态", "summary": "NXP 中文博客（2026-04-29）从中文市场侧系统阐述蓝牙信道探测的价值，点名其在汽车数字钥匙、安全门禁、照明自动化等场景的应用，并明确将 MCX W72 与车规 KW47 作为支持 BCS 的平台，补充了 NXP 面向中国市场的公开宣介线索。", "date": "2026-04-29", "title": "蓝牙信道探测：革新距离测量技术 | NXP 半导体", "url": "https://www.nxp.com.cn/company/about-nxp/smarter-world-blog/BL-BLUETOOTH-CHANNEL-SOUNDING-REVOLUTION"}, {"vendor": "NXP", "direction": "生态", "summary": "Bluetooth SIG 会议视频（BTS26_S31）：NXP 讲解面向车端的多锚点/模块化架构，结合 BLE Channel Sounding 做精准测距与定位，并通过 CAN/Ethernet 等实现锚点间切换/协同，提升无感进入等车钥匙场景的鲁棒性与功耗表现。", "date": "2026-04-03", "title": "Modular architecture for enhanced vehicle access with Bluetooth® Channel Sounding", "url": "https://www.bluetooth.com/bluetooth-resources/modular-architecture-for-enhanced-vehicle-access-with-bluetooth-channel-sounding/"}, {"vendor": "NXP", "direction": "生态", "summary": "MCUXpresso SDK 文档《Bluetooth Low Energy Channel Sounding Application Developer’s Guide》（SDK 26.03.00）：涵盖集成、Ranging Service 模块与距离测量算法模块等；页面显示 Last updated on Mar 24, 2026。", "date": "2026-03-24", "title": "Bluetooth Low Energy Channel Sounding Application Developer’s Guide — MCUXpresso SDK Documentation", "url": "https://mcuxpresso.nxp.com/mcuxsdk/26.03.00/html/middleware/wireless/bluetooth/doc/Bluetooth%20Low%20Energy%20Channel%20Sounding%20Application%20Developers%20Guide/Bluetooth%20Low%20Energy%20Channel%20Sounding%20Application%20Developers%20Guide.html"}, {"vendor": "NXP", "direction": "芯片", "summary": "NXP KW47 定位开发板 Block Diagram（PDF，Last Updated: Mar 20, 2026）：标题为「Localization Board for KW47 Bluetooth Channel Sounding MCU」，用于 KW47（Bluetooth Channel Sounding MCU）评估/开发的硬件框图，包含双 PCB 天线、RF switch（天线分集）、板载调试器与 mikroBUS 扩展等信息。", "date": "2026-03-20", "title": "Localization Board for KW47 (KW47-LOC) | NXP Semiconductors（PDF）", "url": "https://www.nxp.com/assets/block-diagram/en/KW47-LOC.pdf"}, {"vendor": "NXP", "direction": "生态", "summary": "NXP 中文站展示蓝牙测距汽车门禁系统，利用 CS 做精确距离测量与定位，支持 PaaK、CCC/ICCE/ICCOA，多锚点 BLE 覆盖与威胁缓解。", "date": "2026-02-17", "title": "蓝牙测距汽车门禁系统(ICCE/ICCOA)演示", "url": "https://www.nxp.com.cn/company/about-nxp/smarter-world-videos/BLUETOOTH-RANGING-VEHICLE-ACCESS-ICCE-ICCOA-DEMO"}, {"vendor": "NXP", "direction": "芯片", "summary": "NXP 介绍 MCX W72 与 KW47 支持 Bluetooth Channel Sounding，面向 IoT 环境感知与汽车安全门禁等应用，并强调厘米级、安全、低延迟测距。", "date": "2026-02-04", "title": "Smarter Connections with Bluetooth Channel Sounding", "url": "https://www.nxp.com/company/about-nxp/smarter-world-blog/BL-CONNECTIONS-BLUETOOTH-CHANNEL-SOUNDING"}, {"vendor": "NXP", "direction": "生态", "summary": "NXP 中文博文（2026-02-04）：《蓝牙信道探测，智联新维度》以视频/图解方式介绍 Bluetooth 6.0 信道探测（BCS）用于厘米级、安全、低延迟距离测量的原理，并点名 NXP MCX W72 与 KW47 无线 MCU 已支持信道探测，可作为 NXP 面向中文受众的 CS 生态/应用科普入口。", "date": "2026-02-04", "title": "蓝牙信道探测，智联新维度 | NXP 半导体", "url": "https://www.nxp.com.cn/company/about-nxp/smarter-world-blog/BL-CONNECTIONS-BLUETOOTH-CHANNEL-SOUNDING"}, {"vendor": "NXP", "direction": "协议", "summary": "NXP 应用笔记 AN14865（Rev. 1.0 — 10 December 2025）：《Channel Sounding Fundamentals for the KW47 and MCX W72》梳理 CS 基础、RTT/PBR 流程、测距关键参数/误差来源等，适合作为 NXP 平台 CS 入门与实现要点参考。", "date": "2025-12-10", "title": "AN14865: Channel Sounding Fundamentals for the KW47 and MCX W72 (PDF)", "url": "https://www.nxp.com/docs/en/application-note/AN14865.pdf"}, {"vendor": "NXP", "direction": "芯片", "summary": "NXP KW47/KW47Z/MCX W72 系列支持 Bluetooth LE、802.15.4、Matter 等，并把 Channel Sounding 作为下一代安全测距/定位能力之一。", "date": "2025-05-21", "title": "KW47: Next Generation Bluetooth LE Wireless MCU", "url": "https://www.nxp.com/products/wireless/bluetooth-low-energy/kw47-next-generation-bluetooth-le-wireless-mcu:KW47"}, {"vendor": "NXP", "direction": "芯片", "summary": "NXP 博文（May 21, 2025）：《Bringing Bluetooth® Channel Sounding to Automotive and Beyond with KW47》介绍 KW47/MCX W72 通过 Channel Sounding 认证、面向汽车门禁测距，并给出 sampling/量产节奏等信息，是 NXP 车端 CS 芯片/平台的关键公开参考。", "date": "2025-05-21", "title": "Bringing Bluetooth® Channel Sounding to Automotive and Beyond with KW47 | NXP Semiconductors", "url": "https://www.nxp.com/company/about-nxp/smarter-world-blog/BL-KW47-BLUETOOTH-QUALIFICATION"}, {"vendor": "NXP", "direction": "生态", "summary": "NXP 公开技术资料（PDF/Slides）：《BLE Channel Sounding》（January 2025）系统梳理 CS 在 Core 6.0 中的 RTT/PBR、CS procedure 构建、Host/Controller 交互、RAS profile、算法与功耗/时序 profiling，并包含 KW45 vs KW47 对比。", "date": "2025-01-01", "title": "BLE Channel Sounding (January 2025) - NXP Public Slides (PDF)", "url": "https://community.nxp.com/pwmxy87654/attachments/pwmxy87654/wireless-connectivity%40tkb/366/4/ChannelSounding_public.pdf"}], "泰凌微 / Telink": [{"vendor": "泰凌微 / Telink", "direction": "生态", "summary": "Telink 文档《Telink Channel Sounding Handover Solution Application Guide》：描述基于 TLSR922x 的“1 master + 多 anchors”CS Handover demo/数字钥匙与空间定位等场景，并提及 TL322X 版本将后续推出以优化测距延迟与稳定性。页面未显式标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-09）", "title": "Telink Channel Sounding Handover Solution Application Guide | Telink Documents", "url": "https://doc.telink-semi.cn/doc/en/application_note/res/auto/carkey/telink_channel_sounding_handover_solution_application_guide_en/"}, {"vendor": "泰凌微 / Telink", "direction": "芯片", "summary": "Telink TL322x 系列产品页：列出 TL3228 等 Bluetooth 6.0（多协议）SoC 型号与规格；页面标注 NEW，但未显式给出发布时间。本次确认日期为运行日，可作为 TL322x（含 Channel Sounding 相关能力）产品入口。", "date": "未知（2026-06-09）", "title": "TL322x Series | Telink", "url": "https://www.telink-semi.com/products/bluetooth-le/tl322x"}, {"vendor": "泰凌微 / Telink", "direction": "生态", "summary": "泰凌微官网 Smart Digital Key 方案页明确写出“Telink has launched the Channel Sounding Digital Key Solution”，并描述基于车端 Sniffer 与手机/智能钥匙协同定位，在 20 米迎宾、3-10 米功能触发、1-3 米自动解锁等分区体验中使用高精度定位，反映中国芯片厂商已将 BLE CS 正式包装为车端数字钥匙解决方案。页面未标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-06）", "title": "Telink | Smart Digital Key", "url": "https://www.telink-semi.com/applications/automotive/smart-digital-key"}, {"vendor": "泰凌微 / Telink", "direction": "生态", "summary": "泰凌微官网 Location Service 页面将 Bluetooth® Channel Sounding 与 UWB 并列为高精度定位能力，明确指向 indoor positioning、asset tracking、Apple Find My network、Google Nearby device 等应用，并写明 TL721x 等最新 SoC 支持 Bluetooth 6.0 以实现更好的室内定位和资产追踪。页面未标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-06）", "title": "Telink | Location Service", "url": "https://www.telink-semi.com/applications/location-service"}, {"vendor": "泰凌微 / Telink", "direction": "芯片", "summary": "Telink TLSR952x Channel Sounding User Guide 说明 CS 开发套件、UART 命令与 ACL/CS 建链流程；另有车钥匙 Handover 指南，当前基于 TLSR922x，后续计划基于 TL322X 优化延时和稳定性。", "date": "未知（2026-05-10）", "title": "TLSR952x Channel Sounding User Guide", "url": "https://doc.telink-semi.cn/doc/en/application_note/res/others/channel_sounding/channel_sounding_en/"}, {"vendor": "泰凌微 / Telink", "direction": "生态", "summary": "Telink Channel Sounding Handover 方案支持“1 主多锚点”硬件配置，可用于数字汽车钥匙、空间定位等场景，是国内芯片厂商面向车端/空间定位的 CS demo 入口。", "date": "未知（2026-05-10）", "title": "Telink Channel Sounding Handover Solution 应用指南", "url": "https://doc.telink-semi.cn/doc/zh/application_note/res/auto/carkey/telink_channel_sounding_handover_solution_application_guide_cn/"}, {"vendor": "泰凌微 / Telink", "direction": "生态", "summary": "同花顺转载资讯（来源标注 2026-04-27）：报道泰凌微在 2026 蓝牙亚洲大会展示三大蓝牙创新方案，包含「蓝牙信道探测（Channel Sounding）」相关演示，并点名 TL721X、TL322X、TLSR952X 等芯片系列可用于资产追踪、室内导航、智能门禁等高精度测距/定位场景，反映国内厂商在 CS 方向的公开市场动作与产品路线宣介。", "date": "2026-04-27", "title": "泰凌微电子携三大蓝牙前沿方案亮相2026蓝牙亚洲大会", "url": "https://news.10jqka.com.cn/20260427/c676299272.shtml"}, {"vendor": "泰凌微 / Telink", "direction": "芯片", "summary": "泰凌微 TL3228 系列 SoC 行业资讯（来源：泰凌微电子，2026-03-31）：产品卖点包含支持 Bluetooth® Core 6.0（Channel Sounding、AoA/AoD、LE Audio）以及 Matter/Thread/Zigbee 等多协议，面向智能家居与资产追踪等场景。", "date": "2026-03-31", "title": "产品 | 为您的无线设备注入强劲核心 —— TL3228系列SoC", "url": "https://www.xcc.com/news/detail/5574943"}, {"vendor": "泰凌微 / Telink", "direction": "生态", "summary": "泰凌微面向汽车数字钥匙开发者举办 Channel Sounding 技术解读直播，主题覆盖从 RSSI/AoA/AoD 到 BLE 6.0 CS 的技术演进、底层原理和汽车场景实践。", "date": "2025-12-16", "title": "汽车数字钥匙进阶必看：蓝牙 6.0 Channel Sounding 技术全景解读", "url": "https://www.eet-china.com/info/74358.html"}, {"vendor": "泰凌微 / Telink", "direction": "芯片", "summary": "与非网文章（2025-10-27）：介绍泰凌微多协议无线 SoC TL721X，并在文中引用“蓝牙 6.0 信道探测（Channel Sounding）”相关能力与应用背景（如智能追踪等），可作为国内厂商在公开媒体侧对 BLE CS/认证与产品化叙事的参考线索。", "date": "2025-10-27", "title": "泰凌微电子推出多协议物联网无线SoC TL721X - 与非网", "url": "https://www.eefocus.com/article/1909155.html"}], "TI": [{"vendor": "TI", "direction": "生态", "summary": "TI 应用手册《使用蓝牙信道探测实现高精度、低成本且安全的测距》（ZHCADV4 – FEBRUARY 2024）：介绍 CS 的 PBR/RTT、Mode 0-3 步骤用途、事件/子事件/步骤结构，以及在数字钥匙/物品查找/资产跟踪/室内导航等用例中的关键设计考虑。", "date": "未知（2026-06-09）", "title": "使用蓝牙信道探测实现高精度、低成本且安全的测距 (ZHCADV4)", "url": "https://www.ti.com.cn/cn/lit/zhcadv4"}, {"vendor": "TI", "direction": "生态", "summary": "TI SimpleLink Low Power F3 SDK（BLE5-Stack User's Guide 9.14.01）文档章节：Channel Sounding（CS）实现指南，覆盖 CS 概览、示例工程启用与运行、API/调试输出解释、Timing 参数、RAS/RAP 与 Connection Handover 等。页面未显式标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-09）", "title": "Channel Sounding — SimpleLink™ Low Power F3 SDK BLE5-Stack User's Guide 9.14.01 documentation", "url": "https://software-dl.ti.com/simplelink/esd/simplelink_lowpower_f3_sdk/9.14.01.16/exports/docs/ble5stack/ble_user_guide/html/channel-sounding/channel-sounding.html"}, {"vendor": "TI", "direction": "芯片", "summary": "TI 产品页：CC2745R10-Q1 车规 BLE SoC（Bluetooth Core 6.0 / Channel Sounding 相关卖点），面向数字钥匙/车载连接等场景。页面未显式标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-09）", "title": "CC2745R10-Q1 | TI.com", "url": "https://www.ti.com/product/cc2745r10-q1?qgpn=cc2745r10-q1"}, {"vendor": "TI", "direction": "芯片", "summary": "TI CC2745R10-Q1 产品页：车规 BLE 6.0 无线 MCU，列出 Channel Sounding、AEC-Q100 Grade 2、CAN-FD、安全与硬件加速等关键特性，可作为 CC274xR-Q1 系列 CS 芯片的权威入口。", "date": "未知（2026-06-09）", "title": "CC2745R10-Q1 data sheet, product information and support | TI.com", "url": "https://www.ti.com/product/en-US/CC2745R10-Q1"}, {"vendor": "TI", "direction": "生态", "summary": "TI BLE5-Stack 文档包含 Channel Sounding 示例、角色、配置、CLI 与测距输出说明，说明 CC23xx/CC27xx 生态已有工程化评估入口。", "date": "未知（2026-05-10）", "title": "TI BLE5-Stack Channel Sounding", "url": "https://software-dl.ti.com/simplelink/esd/simplelink_lowpower_f3_sdk/latest/exports/docs/ble5stack/ble_user_guide/html/channel-sounding/channel-sounding.html"}, {"vendor": "TI", "direction": "芯片", "summary": "TI 视频《Smart e-Lock with Matter over Thread and Channel Sounding support》（09 JAN 2026）：介绍 CC2755 无线 MCU 的 Matter over Thread + Bluetooth Channel Sounding 测距演示与多协议能力，可作为 TI 在锁/门禁场景展示 CS 的公开入口。", "date": "2026-01-09", "title": "Smart e-Lock with Matter over Thread and Channel Sounding support | Video | TI.com", "url": "https://www.ti.com/video/6387496513112"}, {"vendor": "TI", "direction": "生态", "summary": "TI 视频：Utilizing TI's form factor Channel Sounding EVM for multiple node car access solution（多节点车门禁演示，含 Channel Sounding + 连接切换/监控用于实时定位）。页面标注日期 05 JAN 2026。", "date": "2026-01-05", "title": "Utilizing TI's form factor Channel Sounding EVM for multiple node car access solution | Video | TI.com", "url": "https://www.ti.com/video/6387256178112"}, {"vendor": "TI", "direction": "芯片", "summary": "TI 发表 CS 技术文章和演示资料，强调 Channel Sounding 可在 BLE 上实现精确距离估计，适合工业资产、电子锁、人员/物品追踪。", "date": "2025-01-06", "title": "Improve Bluetooth LE distance measurements with Channel Sounding", "url": "https://www.ti.com/document-viewer/lit/html/SSZT265"}, {"vendor": "TI", "direction": "芯片", "summary": "TI CC2745R10 SimpleLink 无线 MCU 面向 Bluetooth LE 6.0，支持高精度测距/Channel Sounding，并通过低功耗 MCU 与安全特性面向门禁、标签、工业传感等应用。", "date": "2024-12-10", "title": "CC2745R10 SimpleLink Wireless MCU", "url": "https://www.ti.com/product/CC2745R10"}], "其他": [{"vendor": "移远通信 / Quectel", "direction": "芯片", "summary": "Quectel HCM213S 模组规格书 PDF：文档描述 HCM213S 支持 BLE 6.0（Channel Sounding support）与 BLE Mesh，并给出硬件/电气与封装等模块规格信息。PDF 未显式标注发布日期，本次确认日期为运行日。", "date": "未知（2026-06-09）", "title": "Quectel HCM213S Short Range Module Specification V1.0.0 Preliminary (PDF)", "url": "https://www.quectel.com/content/uploads/2026/02/Quectel-HCM213S_Short-Range_Module_Specification_V1.0.0_Preliminary_20260204.pdf"}, {"vendor": "Quectel / Silicon Labs", "direction": "芯片", "summary": "Macnica（代理商）产品页：Quectel HCM213S（基于 EFR32BG24）表贴 BLE 模组，页面明确标注支持 Bluetooth Low Energy 6.0（Channel Sounding support）及 BLE Mesh。页面未显式标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-09）", "title": "EFR32BG24 BLE Module | HCM213S - Quectel Wireless Solutions -Macnica", "url": "https://www.macnica.co.jp/en/business/semiconductor/manufacturers/quectel/products/149315/"}, {"vendor": "MathWorks", "direction": "生态", "summary": "MathWorks MATLAB & Simulink 文档页：介绍 Bluetooth Channel Sounding（CS）的概念、物理信道映射、CS procedures/steps、PBR/RTT 与相关工具接口（如 bleCSConfig/bleCSWaveform），可作为仿真/算法验证平台侧对 BLE CS 的公开支持线索（页面未显式标注发布时间，本次确认日期为运行日）。", "date": "未知（2026-06-09）", "title": "What Is Bluetooth Channel Sounding? - MATLAB & Simulink", "url": "https://www.mathworks.com/help/bluetooth/ug/what-is-bluetooth-channel-sounding.html"}, {"vendor": "NXP / Google", "direction": "生态", "summary": "NXP 视频页《Channel Sounding with Pixel 10 and MCXW72LOC》：演示使用 Google Pixel 10 与 MCX W72 Localization Board 进行 Channel Sounding 测量的流程。页面未显式标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-09）", "title": "Channel Sounding with Pixel 10 and MCXW72LOC | NXP Semiconductors", "url": "https://www.nxp.com/company/about-nxp/smarter-world-videos/CHANNEL-SOUNDING-PIXEL-10-MCXW72LOC"}, {"vendor": "NXP / ICCE / ICCOA", "direction": "生态", "summary": "NXP 参考设计页面《蓝牙测距汽车门禁系统(ICCE/ICCOA)》：介绍基于 KW4x BLE MCU 的汽车门禁方案，利用快速 LCE 部署“信道探测(CS)+BLE 切换（NXP 专有）”的低功耗架构，在多锚点覆盖下测量数字钥匙与锚点距离，用于安全身份验证；页面未显式标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-09）", "title": "蓝牙测距汽车门禁系统(ICCE/ICCOA) | NXP 半导体", "url": "https://www.nxp.com.cn/design/design-center/development-boards-and-designs/BLUETOOTH-RANGING-VEHICLE-ACCESS-SYSTEM"}, {"vendor": "深圳声润科技（Shenzhen Shengrun Technology）/ TI", "direction": "生态", "summary": "TI 工具页收录的第三方合作伙伴方案：TTC HY-27P101PC / HY-27P103WC 车规 BLE 5.3+ 模组，页面明确标注支持 Bluetooth Channel Sounding（High Accuracy Distance Measurement）并面向车钥匙/门禁（PEPS、PaaK、RKE）等场景；同时列出与 TI CC2745P10-Q1 / CC2745R10-Q1 等车规 BLE MCU 的关联。", "date": "未知（2026-06-09）", "title": "TTC-3P-CHANNEL-SOUNDING (TTC HY-27P101PC support Channel Sounding positioning solution) | TI.com", "url": "https://www.ti.com/tool/TTC-3P-CHANNEL-SOUNDING"}, {"vendor": "MinewSemi / Nordic", "direction": "芯片", "summary": "MinewSemi 产品页：nRF54L15-ME54BS0A（基于 Nordic nRF54L15 + nRF21540 FEM）Bluetooth 6.0 低功耗模组，卖点包含 Bluetooth LE 6.0 Channel Sounding，并列出资产追踪、可穿戴、安防等应用场景。页面未显式标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-09）", "title": "nRF54L15-ME54BS0A Ultra-low Power Bluetooth 6.0 LE Module with PA | MinewSemi", "url": "https://store.minewsemi.com/product/bluetooth-modules-nrf54l15-me54bs0a/"}, {"vendor": "NI (National Instruments)", "direction": "生态", "summary": "NI 应用笔记 PDF《Physical Layer Testing of Bluetooth Channel Sounding》：讨论 CS 的物理层测试/验证思路与测量方法（含 RF/测试设备视角）。PDF 未显式标注发布日期，本次确认日期为运行日。", "date": "未知（2026-06-09）", "title": "Physical Layer Testing of Bluetooth Channel Sounding (NI App Note)", "url": "https://www.ni.com/content/dam/web/pdfs/Bluetooth_Channel_Sounding_App_Note_EN.pdf"}, {"vendor": "Bluetooth SIG / ABI Research", "direction": "生态", "summary": "Bluetooth SIG 发布的中文市场研究报告《蓝牙信道探测：塑造设备定位技术的未来》（作者 ABI Research Andrew Zignani）。涵盖 PBR/RTT 机制、‘Find My’、数字钥匙、资产追踪等用例与产业建议。页面/文件未显式标注发布日期，本次确认日期为运行日。", "date": "未知（2026-06-09）", "title": "市场研究报告：蓝牙信道探测：塑造设备定位技术的未来（中文版）", "url": "https://www.bluetooth.com/wp-content/uploads/2024/12/2411_Channel_Sounding_MRN-CN.pdf"}, {"vendor": "HOPERF（HopeRF）", "direction": "芯片", "summary": "HOPERF 模组规格书（PDF）：HM-BT2401DA BLE 6.0 Channel Sounding module，支持 Initiator/Reflector，内置双 PCB 天线并可选外置双天线，面向高精度测距与低功耗 BLE/mesh 应用。", "date": "未知（2026-06-09）", "title": "HM-BT2401DA Specification V1.0 (BLE 6.0 Channel Sounding Module)", "url": "https://hoperf.com/uploads/HM-BT2401DA_Specification_V1.0_1754384028.pdf"}, {"vendor": "Feasycom / Nordic", "direction": "芯片", "summary": "Feasycom 模组产品页：FSC-BT2024NI（Nordic nRF54L15）Bluetooth 6.0 多协议模组，页面卖点包含 BLE 6.0 / Channel Sounding，并面向资产追踪、传感器、可穿戴等场景。页面未显式标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-09）", "title": "FSC-BT2024NI Nordic nRF54L15 BLE 6.0 Multi-Protocol Module - Feasycom", "url": "https://www.feasycom.com/product/fsc-bt2024ni/"}, {"vendor": "u-blox", "direction": "芯片", "summary": "u-blox ANNA-B56 系列产品摘要（PDF）：超小尺寸 SiP BLE 模组（nRF54L15），要点包含“Qualified against Bluetooth Core 6.0, with Channel Sounding”，并描述 u-connectXpress AT 命令栈支持 Bluetooth Channel Sounding。PDF 未显式标注发布日期，本次确认日期为运行日。", "date": "未知（2026-06-09）", "title": "ANNA-B56 series - Product summary", "url": "https://content.u-blox.com/sites/default/files/documents/ANNA-B56_ProductSummary_UBXDOC-465451970-3918.pdf"}, {"vendor": "Allion Labs", "direction": "生态", "summary": "Allion Labs《2026 New Spec Update｜May》合规更新条目：列出 Bluetooth Core Spec 6.3 更新，并提到其改进距离测量、增强 Channel Sounding、更新 HCI 架构等；可作为第三方测试/认证服务机构对 6.3 与 CS 变化的快速摘要线索（页面未显式标注具体发布日期，本次确认日期为运行日）。", "date": "未知（2026-06-09）", "title": "2026 New Spec Update｜May. | Allion Labs", "url": "https://www.allion.com/news-center/new_spec_202605/"}, {"vendor": "Atmosic", "direction": "芯片", "summary": "Atmosic 产品页：ATM34/ATM34e 系列 SoC 标注 Bluetooth LE 6.0 compliant，并在页面中列出与 Channel Sounding 相关的资料与参考设计入口（如 Bluetooth Channel Sounding Reflector Tag Reference Design，以及 ATM34/e datasheet 与 design guide 的发布日期）。页面未显式标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-09）", "title": "The ATM34 Series | Atmosic", "url": "https://atmosic.com/products/the-atm34-series/"}, {"vendor": "NXP / CCC", "direction": "生态", "summary": "NXP MCUXpresso SDK 文档页《Bluetooth Low Energy CCC Digital Key with Channel Sounding》系统整理了车端 Anchor / Device 应用、Passive Entry、Connection Handover、Anchor Monitoring、Localization 以及 BTCS L2CAP 数据传输等内容，说明 NXP 已将 BLE CS 纳入 CCC 数字钥匙参考软件与开发文档体系。页面未显式标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-09）", "title": "Bluetooth Low Energy CCC Digital Key with Channel Sounding — MCUXpresso SDK Documentation", "url": "https://mcuxpresso.nxp.com/mcuxsdk/26.03.00/html/middleware/wireless/bluetooth/doc/Bluetooth%20Low%20Energy%20CCC%20Digital%20Key%20with%20Channel%20Sounding%20Application%20Note/Bluetooth%20Low%20Energy%20CCC%20Digital%20Key%20with%20Channel%20Sounding%20Application%20Note.html"}, {"vendor": "Samsung", "direction": "芯片", "summary": "Samsung Semiconductor 官方产品页显示 Exynos Connect 6375 将 Bluetooth 6 与 Wi-Fi 7 结合，并将 Channel sounding (CS) 作为“precise proximity”关键能力之一，宣称可实现厘米级距离测量，面向 IoT、可穿戴以及 AR/XR/VR 等需要精确近距感知的终端。页面未标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-06）", "title": "Exynos Connect 6375 | Wi-Fi/Bluetooth | Samsung Semiconductor Global", "url": "https://semiconductor.samsung.com/processor/wi-fi-bluetooth/exynos-connect-6375/"}, {"vendor": "Ezurio", "direction": "生态", "summary": "Ezurio 官方技术页将 Bluetooth Channel Sounding 定位为“下一代蓝牙测距”，强调其将传统 3-5 米级蓝牙测距提升到潜在厘米级精度，并点名门锁/门禁、物流追踪、机器人导航等应用；可作为模组/方案商面向开发者推广 BLE CS 的公开入口。页面未标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-06）", "title": "Bluetooth Channel Sounding | Ezurio", "url": "https://www.ezurio.com/technologies/bluetooth-channel-sounding"}, {"vendor": "深圳声润", "direction": "芯片", "summary": "TI 官方工具页列出深圳声润 SR-2755020C1N Channel Sounding positioning 模组/子卡，支持 BLE 6.0、CS、APU、HSM、双天线设计，属于中国第三方硬件生态补充。", "date": "未知（2026-05-10）", "title": "TTC-CHANNEL-SOUNDING-MOD", "url": "https://www.ti.com/tool/TTC-CHANNEL-SOUNDING-MOD"}, {"vendor": "Zephyr", "direction": "生态", "summary": "Zephyr 主线文档包含 Channel Sounding API 和 sample，说明 BLE CS 已进入开源 RTOS 协议栈生态，便于芯片厂商和应用方复用。", "date": "未知（2026-05-10）", "title": "Zephyr Bluetooth Channel Sounding", "url": "https://docs.zephyrproject.org/latest/connectivity/bluetooth/api/channel_sounding.html"}, {"vendor": "Android / Google", "direction": "生态", "summary": "Android 官方 API Reference（Last updated 2026-06-23 UTC）中的 `BleCsRangingCapabilities` 页面继续作为 BLE Channel Sounding 能力查询入口，对外暴露设备支持的 CS security level 列表与角色能力（如 initiator / reflector 支持情况）；可作为 Android 手机/平台侧判断 BLE CS 能力边界与集成前提的公开依据。", "date": "2026-06-23", "title": "BleCsRangingCapabilities | API reference | Android Developers", "url": "https://developer.android.com/reference/android/ranging/ble/cs/BleCsRangingCapabilities"}, {"vendor": "Bluetooth SIG / Lansitec", "direction": "生态", "summary": "Bluetooth SIG 官网会员博文（2026-06-17，作者为 Lansitec 市场总监）面向工业设施/仓储/工厂场景系统比较 RSSI、Direction Finding 与 Channel Sounding 的分工：RSSI 适合 zone-level presence，Direction Finding 适合方向/围栏，Channel Sounding 则用于“how close is it, really”的精确近距判断；文中明确将 BLE CS 指向工业安全、自动化切换、资产追踪与敏感设备近距认证等应用，反映 BLE CS 正从汽车/寻物扩展到工业定位与资产可视化生态。", "date": "2026-06-17", "title": "Bluetooth® connectivity in industrial facilities: when RSSI is enough, when direction matters, and when precise ranging pays off", "url": "https://www.bluetooth.com/blog/bluetooth-connectivity-in-industrial-facilities-when-rssi-is-enough-when-direction-matters-and-when-precise-ranging-pays-off/"}, {"vendor": "Silicon Labs / Bluetooth SIG", "direction": "生态", "summary": "Silicon Labs 2026 Tech Talks 培训活动页（June 2, 2026）：专题《Bluetooth Channel Sounding: From Performance to Real-World Applications》介绍将 Channel Sounding 用于“空间感知/安全近距”场景，并提到 Silicon Labs 的算法权衡、软件支持以及“即将推出的 Channel Sounding 硬件”预告；可作为芯科在生态培训/市场教育层面对 BLE CS 进展的公开线索。", "date": "2026-06-02", "title": "Tech Talks: Wireless Technology Training - Silicon Labs（Bluetooth Channel Sounding: From Performance to Real-World Applications）", "url": "https://www.silabs.com/about-us/events/tech-talks-wireless-technology-training"}, {"vendor": "Bluetooth SIG / u-blox", "direction": "生态", "summary": "Bluetooth SIG 博客文章（2026-06-01，作者署名 u-blox）从生态采用角度总结 Bluetooth® Channel Sounding 的现实价值，强调其相较 RSSI 的更可靠测距能力，并明确点名数字钥匙、Find My、智能自动化等场景，说明随着手机、标签、可穿戴与门禁设备软硬件就绪，BLE CS 正在从规范能力走向规模化生态落地。", "date": "2026-06-01", "title": "True distance awareness with Bluetooth® Channel Sounding | Bluetooth® Technology Website", "url": "https://www.bluetooth.com/de/blog/true-distance-awareness-with-bluetooth-channel-sounding/"}, {"vendor": "arXiv / Nordic", "direction": "生态", "summary": "arXiv 论文（v1: 2026-05-16）：提出将 BLE Channel Sounding 与 PAwR（Periodic Advertising with Responses）结合的 connectionless 测距架构，用于降低发起开销、支持更高并发设备与更低能耗；并在 Nordic nRF54L15 平台给出 PoC 评估结果，作为 CS 在大规模资产追踪/室内定位场景的研究型实现线索。", "date": "2026-05-16", "title": "Connectionless Bluetooth LE Channel Sounding via PAwR for Scalable and Energy-Efficient Ranging (arXiv:2605.17094)", "url": "https://arxiv.org/abs/2605.17094"}, {"vendor": "移远通信 / Quectel", "direction": "生态", "summary": "移远通信新闻稿（2026-04-29，美通社）：发布新一代汽车数字钥匙整体解决方案，采用 BLE 6.0 + UWB + NFC 三模融合；在 BLE 侧强调引入 Channel Sounding（信道探测）并结合自研融合算法，以提升测距/定位稳定性、改善“罚站/乒乓解锁”等体验问题，同时扩展脚踢开尾门、车内 CPD 等 UWB 相关功能场景。", "date": "2026-04-29", "title": "智启未来，一键随行！移远新一代汽车数字钥匙解决方案正式发布 | 美通社", "url": "https://www.prnasia.com/story/531325-1.shtml"}, {"vendor": "Nordic Semiconductor / Minew", "direction": "生态", "summary": "Nordic 客户案例新闻（27 Apr 2026）：介绍 Minew 基于 Nordic nRF54L15 的 MBM04 位置中继/信标产品，用于仓储/工厂/园区等大空间资产追踪与室内定位；文中将 Bluetooth Channel Sounding 作为“未来升级的高精度测距技术”提及，并在 nRF54L15 特性中列出对 Channel Sounding 的前瞻支持，反映 BLE CS 正在进入资产追踪/定位类产品路线规划与量产迭代。", "date": "2026-04-27", "title": "Boosting Bluetooth location relay beacons: Minew's MBM04 and the nRF54L15 - Nordic news", "url": "https://www.nordicsemi.com/Nordic-news/2026/04/Boosting-Bluetooth-location-relay-beacons-Minews-MBM04-and-the-nRF54L15"}, {"vendor": "远峰科技", "direction": "生态", "summary": "远峰科技在 Bluetooth Asia 2026 宣布将于 2026 年下半年行业首发多节点 Bluetooth LE Channel Sounding 技术方案，融合相位测距与 ToF，宣称测距精度可达 ±0.7 m，面向数字车钥匙无感进入。", "date": "2026-04-25", "title": "远峰科技将行业首发多节点蓝牙高精度定位技术", "url": "https://www.donews.com/news/detail/4/6529325.html"}, {"vendor": "BlueZ / Qualcomm", "direction": "生态", "summary": "Linux Bluetooth 邮件列表补丁串（Mon, 13 Apr 2026）：BlueZ 增加 Channel Sounding 的初始支持，实现通过 raw HCI interface 启用/配置 CS 的基础能力，为 Linux 侧 CS 协议栈/工具链生态提供公开进展参考。", "date": "2026-04-13", "title": "[PATCH BlueZ v4 0/3] Bluetooth: Add initial Channel Sounding — Linux Bluetooth", "url": "https://www.spinics.net/lists/linux-bluetooth/msg128787.html"}, {"vendor": "飞易通", "direction": "芯片", "summary": "飞易通 FSC-BT2004TV 基于 TI CC2745R10-Q1，支持 Bluetooth 6.0 Channel Sounding，面向汽车门禁、PEPS/RKE、BMS、汽车共享、自动泊车等场景，主打车规 AEC-Q100 与 AT 命令快速集成。", "date": "2026-04-11", "title": "FSC-BT2004TV TI CC2745R10-Q1 BLE6.0 Channel Sounding 蓝牙模块", "url": "https://www.feasycom.cn/product/fsc-bt2004tv"}, {"vendor": "Feasycom / TI", "direction": "芯片", "summary": "Feasycom 博客介绍车规 BLE 6.0 模组 FSC-BT2004TV：基于 TI CC2745R10-Q1（AEC-Q100 Grade 2），支持 Bluetooth 6.0 + Channel Sounding，面向数字钥匙/PEPS/BMS 等车载场景。", "date": "2026-04-11", "title": "TI CC2745R10 Automotive Grade BLE 6.0 Module with Channel Sounding - Feasycom", "url": "https://www.feasycom.com/ti-cc2745r10-automotive-grade-ble-6-0-module-with-channel-sounding/"}, {"vendor": "Bluetooth SIG / Ezurio", "direction": "生态", "summary": "Bluetooth SIG 资源视频页（03 April 2026）：Jonathan Kaye（Ezurio）从多天线角度讨论 Bluetooth® Channel Sounding 的技术基础与多径环境下的鲁棒性，强调 multi-antenna / spatial diversity 对安全门禁、资产追踪与室内导航等场景的重要性，并以 Ezurio 与 Metirionic 方案作为示例参考。", "date": "2026-04-03", "title": "Precision distance measurement with Bluetooth® Channel Sounding: The technical case for multi antenna support | Bluetooth® Technology Website", "url": "https://www.bluetooth.com/bluetooth-resources/precision-distance-measurement-with-bluetooth-channel-sounding-the-technical-case-for-multi-antenna-support/"}, {"vendor": "OpenSynergy", "direction": "生态", "summary": "Bluetooth SIG 会议视频（BTS26_S33）：OpenSynergy 以汽车无钥匙进入为例，讨论 BLE Channel Sounding 在安全实时定位中的设计要点，包括 PBR/RTT、Controller/HCI/天线配置与接口分层，强调其对 relay/MITM 等距离欺骗攻击的缓解思路。", "date": "2026-04-03", "title": "Secure localization with Bluetooth® Channel Sounding for localization and smart keys in automotive systems", "url": "https://www.bluetooth.com/bluetooth-resources/secure-localization-with-bluetooth-channel-sounding-for-localization-and-smart-keys-in-automotive-systems/"}, {"vendor": "Bluetooth SIG / OpenSynergy", "direction": "生态", "summary": "Bluetooth SIG 资源视频页（中文）：OpenSynergy 的 Sindhu Sondur 以汽车无钥匙进入系统为例，介绍蓝牙信道探测（PBR/RTT）、控制器/HCI/天线配置实现精确测距、存在检测与测向，并讨论汽车/工业/门禁场景的安全特性、接口与设计原则。", "date": "2026-04-03", "title": "利用蓝牙®信道探测技术实现汽车系统中的定位与智能钥匙功能 | 蓝牙®技术官网", "url": "https://www.bluetooth.com/zh-cn/bluetooth-resources/secure-localization-with-bluetooth-channel-sounding-for-localization-and-smart-keys-in-automotive-systems/"}, {"vendor": "Android / Google", "direction": "生态", "summary": "Android API Reference：`BleCsRangingParams.Builder`（android.ranging.ble.cs），提供 BLE Channel Sounding（CS）测距参数构建接口。页面显示 Last updated 2026-03-26。", "date": "2026-03-26", "title": "BleCsRangingParams.Builder | Android Developers", "url": "https://developer.android.com/reference/android/ranging/ble/cs/BleCsRangingParams.Builder"}, {"vendor": "Infineon", "direction": "生态", "summary": "Infineon ModusToolbox™ Bluetooth® Configurator user guide（2026-03-21）：在 Ranging（RAP）条目中说明可读取正在进行的 Channel Sounding（CS）procedure 产生的远端测距结果，并通过 GATT Ranging Service 控制点配置结果内容与上报方式；同时给出数字钥匙（车门/门锁）与仓储资产追踪等示例用例。", "date": "2026-03-21", "title": "ModusToolbox™ Bluetooth® Configurator user guide (002-25279 Rev. *W)", "url": "https://www.infineon.com/assets/row/public/documents/30/44/infineon-modustoolbox-bluetooth-configurator-user-guide-usermanual-en.pdf?fileId=8ac78c8c92416ca50192b04605087d52"}, {"vendor": "Fanstel / Nordic / Mouser", "direction": "芯片", "summary": "Mouser 新闻稿（March 19, 2026）：Mouser 上架 Fanstel BC15 系列 Bluetooth 6.0 模组（基于 Nordic nRF54L15），面向 IoT/智能家居/VR/AR 等场景，并强调包含 Channel Sounding 等 Bluetooth 6.0 关键能力，反映 BLE CS 进入分销与模组商用供货阶段。", "date": "2026-03-19", "title": "Now at Mouser: Fanstel's Compact BC15 Bluetooth 6.0 Modules for Wireless IoT, Smart Home, and VR/AR Applications", "url": "https://www.mouser.fi/newsroom/publicrelations-fanstel-bc15-modules-2026final/"}, {"vendor": "Metirionic", "direction": "生态", "summary": "Metirionic 发布 MARS for Bluetooth Channel Sounding，主打基于 CS 的距离与角度/方向估计，使用多天线阵列和信号处理抑制多径，说明商用算法层正在围绕 CS 形成配套。", "date": "2026-03-09", "title": "Metirionic Debuts Industry-First Bluetooth Channel Sounding Solution for Simultaneous Distance and Angle Precision", "url": "https://www.globenewswire.com/news-release/2026/03/09/3252239/0/en/metirionic-debuts-industry-first-bluetooth-channel-sounding-solution-for-simultaneous-distance-and-angle-precision.html"}, {"vendor": "Metirionic / Ezurio / Nordic / Synaptics", "direction": "生态", "summary": "Metirionic 新闻稿（2026-03-09，Embedded World）：宣布公开演示业内首个基于 Bluetooth® Channel Sounding 的同步“距离+角度”方案，采用 Metirionic MARS 与 Nordic nRF54L15、Ezurio 双/四天线硬件，并展示用于安全接入的 Synaptics 平台案例，反映 BLE CS 正从单一测距走向空间感知型商用方案。", "date": "2026-03-09", "title": "Metirionic Debuts Industry-First Bluetooth Channel Sounding Solution for Simultaneous Distance and Angle Precision", "url": "https://www.globenewswire.com/news-release/2026/03/09/3252239/0/en/Metirionic-Debuts-Industry-First-Bluetooth-Channel-Sounding-Solution-for-Simultaneous-Distance-and-Angle-Precision.html"}, {"vendor": "Nordic Semiconductor", "direction": "生态", "summary": "Nordic Semiconductor 日本 PR TIMES 新闻稿（2026-03-04）：宣布参展 embedded world 2026，并在展台展示 Bluetooth Channel Sounding 相关直播演示（真距离感知/安全测距）及客户产品应用示例，可作为 Nordic 在展会公开宣介 BLE CS 生态/落地进展的补充来源。", "date": "2026-03-04", "title": "Nordic Semiconductor、embedded world 2026に出展 | PR TIMES", "url": "https://prtimes.jp/main/html/rd/p/000000048.000140089.html"}, {"vendor": "Qualcomm", "direction": "芯片", "summary": "Qualcomm Press Note（Mar 2, 2026）：介绍 FastConnect 8800 等 Wi‑Fi 8/连接方案，并在 Proximity AI 描述中明确列出结合 UWB、Bluetooth Channel Sounding、Wi‑Fi Ranging 等实现厘米级追踪，作为面向 2026 年后终端与基础设施的多模态定位/感知能力参考。", "date": "2026-03-02", "title": "Qualcomm Debuts AI-Native Wi‑Fi 8 Portfolio Unifying Client and Network Connectivity for AI Era Performance", "url": "https://www.qualcomm.com/news/releases/2026/03/qualcomm-debuts-ai-native-wifi-8-portfolio-unifying-client-and-network-connectivity-for-ai-era-performance"}, {"vendor": "NXP / CCC / ICCE / ICCOA", "direction": "生态", "summary": "NXP《Digital Key Reference System (CCC / ICCE / ICCOA)》PDF（DIGITAL-KEY-RD，Last Updated: Jan 29, 2026）：描述车端智能门禁参考设计使用 Bluetooth® 做 pre-ranging 与唤醒，并注明“upcoming Bluetooth channel sounding support”；同时结合安全 UWB 测距定位与 NFC，面向抗中继攻击的数字钥匙/无钥匙进入场景。", "date": "2026-01-29", "title": "Digital Key Reference System (CCC / ICCE / ICCOA) | NXP (PDF)", "url": "https://www.nxp.com/assets/block-diagram/en/DIGITAL-KEY-RD.pdf"}, {"vendor": "Minewsemi / Nordic", "direction": "芯片", "summary": "Minewsemi 模组规格书（Version note: 2026.01.27）：ME54BS62（nRF54L15）Bluetooth LE 6.0 模组，功能点中明确列出 Channel Sounding（同时支持 Bluetooth Mesh/Thread/Matter 等）。作为公开 datasheet，可用于确认第三方模组已在规格层面对 BLE CS 做出产品化声明。", "date": "2026-01-27", "title": "ME54BS62 Bluetooth LE Module (nRF54L15) Datasheet V1.0.0 (includes Channel Sounding)", "url": "https://store.minewsemi.com/wp-content/uploads/2026/03/ME54BS62-nRF54L15_Datasheet_K_EN.pdf"}, {"vendor": "Ezurio", "direction": "芯片", "summary": "Ezurio / Laird Connectivity 推出 Channel Sounding DVK，支持双天线与 Nordic nRF54L15，面向 CS 评估与量产硬件原型。", "date": "2026-01-22", "title": "Channel Sounding DVK for Bluetooth 6.0", "url": "https://www.ezurio.com/channel-sounding-dvk-bluetooth-6-0"}, {"vendor": "Ezurio / Metirionic / Nordic", "direction": "芯片", "summary": "Ezurio 博文（Published on January 22, 2026）：发布/上架双天线 Bluetooth LE Channel Sounding DVK（453-00224-K2），基于 Nordic nRF54L15 的 BL54L15µ 模组，并与 Metirionic Advanced Ranging Stack（MARS）配套，强调使用 CIR 对 PBR/RTT 进行融合优化及双天线提升抗多径/精度。", "date": "2026-01-22", "title": "Now In Stock: Ezurio Dual Antenna, LE Channel Sounding DVK | Ezurio", "url": "https://www.ezurio.com/resources/blog/now-in-stock-ezurio-dual-antenna-le-channel-sounding-dvk"}, {"vendor": "Infineon", "direction": "芯片", "summary": "Infineon 新闻稿（Munich, Germany – 07 January 2026）：发布 AIROC™ ACW741x 系列三合一连接芯片，集成 Wi‑Fi 7（面向 20 MHz）、Bluetooth® LE 6.0（含 Channel Sounding）与 IEEE 802.15.4 Thread，并强调与 Matter 生态的协同；可作为“非手机端”集成式 BLE 6.0/Channel Sounding 芯片平台的公开参考入口。", "date": "2026-01-07", "title": "Infineon introduces the industry’s first Wi‑Fi 7 IoT 20 MHz tri‑radio device family (AIROC™ ACW741x)", "url": "https://www.infineon.com/market-news/2026/infcss202601-039"}, {"vendor": "Garmin", "direction": "生态", "summary": "Garmin 新闻稿（Jan 6, 2026，CES）：Unified Cabin 2026 演示中包含“Device Auto-Link with Bluetooth® channel sounding”，将蓝牙 CS 与 UWB 等结合用于车内设备定位/自动连接；同时提到数字钥匙等车端体验，作为汽车场景导入 CS 的公开产业线索。", "date": "2026-01-06", "title": "Garmin introduces Unified Cabin 2026, headlined by an AI/LLM-based conversational, multi-intent, multi-lingual virtual assistant", "url": "https://www.garmin.com/en-US/newsroom/press-release/automotive/garmin-introduces-unified-cabin-2026-headlined-by-an-ai-llm-based-conversational-multi-intent-multi-lingual-virtual-assistant/"}, {"vendor": "银基科技", "direction": "生态", "summary": "银基科技围绕 Channel Sounding 分享无感数字钥匙方案，强调 PBR+RTT 双因子融合、厘米级测距、抗中继攻击、低成本硬件，并认为在车端、协议端、芯片端、手机端具备落地可行性。", "date": "2026-01-05", "title": "银基科技蓝牙信道探测技术开启无感数字钥匙新时代", "url": "https://m.elecfans.com/article/7570852.html"}, {"vendor": "Nordic", "direction": "生态", "summary": "Nordic Webinar 覆盖 nRF54L Series 与 Android 的 CS 理论、SDK sample、手机支持与两个 demo，明确 Pixel 10 是首批手机支持入口之一。", "date": "2025-12-10", "title": "Bluetooth Channel Sounding: From theory to practice on the nRF54L Series and Android", "url": "https://www.nordicsemi.com/Resources/Training/Webinars/2025/Bluetooth-Channel-Sounding-From-theory-to-practice-on-the-nRF54L-Series-and-Android"}, {"vendor": "NXP / ICCE / ICCOA", "direction": "生态", "summary": "NXP 数字钥匙参考系统（CCC/ICCE/ICCOA）PDF（DIGITAL-KEY-RD，Last Updated: Dec 3, 2025）：描述车端无钥匙进入方案采用 BLE 进行预测距与唤醒，并注明“即将支持蓝牙信道探测功能”；同时结合安全 UWB 测距定位与 NFC 等技术，面向抗中继攻击的车钥匙/车门禁场景。", "date": "2025-12-03", "title": "数字钥匙参考系统(CCC/ICCE/ICCOA) | NXP 半导体（PDF）", "url": "https://www.nxp.com.cn/assets/block-diagram/cn/DIGITAL-KEY-RD.pdf"}, {"vendor": "AspenCore / Silicon Labs", "direction": "生态", "summary": "电子工程专辑（AspenCore）报道：2025 蓝牙趋势应用研讨会·北京场将于 2025-12-04 举办，Silicon Labs 主题包含“将蓝牙™信道探测推向市场：实现安全且智能的精准测距应用”，并给出演讲时段与摘要（多天线硬件设计、算法可配置等）。页面发布时间 2025-11-24。", "date": "2025-11-24", "title": "12月4日蓝牙趋势应用研讨会－强调安全且智能的信道探测应用", "url": "https://www.eet-china.com/mp/a454946.html"}, {"vendor": "Nordic Semiconductor / Google", "direction": "生态", "summary": "Nordic Semiconductor 新闻稿（28 Oct 2025）：宣布其开源 Android 应用（nRF Toolbox）率先支持 Bluetooth® Channel Sounding，并展示与 Google Pixel 10（Android 内置 Channel Sounding API/algorithm）及 nRF54L15 DK（Reflector）端到端互操作，公开披露 ±1m 精度、20m 距离估计能力，指向室内定位/存在检测/资产追踪等应用场景。", "date": "2025-10-28", "title": "Nordic Semiconductor first to bring Bluetooth Channel Sounding to open-source Android app - nordicsemi.com", "url": "https://www.nordicsemi.com/Nordic-news/2025/10/Nordics-Android-app-and-nRF54L-Series-evaluate-Bluetooth-Channel-Sounding-using-the-Google-Pixel-10"}, {"vendor": "ICCE联盟", "direction": "生态", "summary": "ICCE 联盟在荣耀开发者大会宣布 ICCE 蓝牙 Channel Sounding 数字车钥匙标准编制正式启动，说明中国手车互联/数字钥匙标准生态开始纳入 BLE CS。", "date": "2025-10-27", "title": "ICCE联盟亮相荣耀全球开发者大会：共启蓝牙Channel Sounding数字车钥匙新标", "url": "https://www.10100.com/article/62413500"}, {"vendor": "u-blox / Nordic", "direction": "芯片", "summary": "u-blox NORA-B2 系列数据手册（PDF）：基于 Nordic nRF54L15/L10/L05 的独立 BLE/802.15.4 模组，目录与接口章节包含 Channel sounding（含双天线相关接口）。文档信息页标注 Revision and date: R04 27-Oct-2025。", "date": "2025-10-27", "title": "NORA-B2 series - Data sheet (R04 27-Oct-2025)", "url": "https://content.u-blox.com/sites/default/files/documents/NORA-B2_DataSheet_UBXDOC-1023859458-38975.pdf"}, {"vendor": "Google", "direction": "生态", "summary": "Android 16 引入 RangingManager 等公开 API 支持 Bluetooth Channel Sounding；Nordic DevZone 文档说明 Pixel 10 首批支持，后续 Pixel 9 也通过 Android 16 QPR2 获得支持。", "date": "2025-10-22", "title": "Evaluating Bluetooth Channel Sounding with our open-source Android app on Google Pixel 10", "url": "https://devzone.nordicsemi.com/nordic/nordic-blog/b/blog/posts/evaluating-bluetooth-channel-sounding-with-our-open_2d00_source-android-app-on-google-pixel-10"}, {"vendor": "Google", "direction": "生态", "summary": "Android 开发者文档将 BLE CS 与 BLE RSSI、UWB、Wi‑Fi RTT 一起纳入统一 ranging 能力，开发者可通过平台 API 获取距离测量能力。", "date": "2025-10-22", "title": "Enhance ranging with Android", "url": "https://developer.android.com/develop/connectivity/ranging"}, {"vendor": "Ceva", "direction": "芯片", "summary": "Ceva 宣布成为首个通过 Bluetooth 6.0 Channel Sounding Qualification 的 IP 供应商，并称已有 10+ 客户采用，面向汽车、工业、IoT 的安全空间感知。", "date": "2025-10-15", "title": "Ceva Leads Next Gen Location: First IP Provider to Achieve Bluetooth 6.0 Qualification with Channel Sounding", "url": "https://www.ceva-ip.com/press/ceva-leads-next-gen-location-first-ip-provider-to-achieve-bluetooth-6-0-qualification-with-channel-sounding-strong-momentum-with-10-customers/"}, {"vendor": "HOPERF（华普微）", "direction": "芯片", "summary": "华普微产品发布/技术文章（2025-09-12）：介绍 BLE 6.0 信道探测（Channel Sounding）的 RTT/PBR 测距流程，并以 HM-BT2401DA 模组为例说明支持 Initiator/Reflector 双角色与双天线路径、通过 AT 指令快速测距、以及实测 10m 范围 PBR 模式约 50cm 精度等信息，可作为中国厂商 CS 模组与测试效果的公开参考。", "date": "2025-09-12", "title": "华普微BLE6.0模组HM-BT2401DA，如何实现“厘米级”测距精度？ - 华普微", "url": "https://www.hoperf.cn/news/Product_Launch/1085.html"}, {"vendor": "YFORE（远峰科技）", "direction": "生态", "summary": "远峰科技官网新闻（2025-09-10）：在 IAA MOBILITY 2025 展示的新一代数字钥匙方案中，将 UWB、BLE Channel Sounding 信道检测与星闪 SLE 深度耦合，主打分米级定位测距；并描述通过 UWB 与 BLE CS 的 ToF 飞行时间测距提升安全架构（例如引入时间戳以对抗中继攻击），并提到 CCC/ICCE/ICCOA 等协议/认证兼容性与手机钱包/NFC 应急钥匙能力。", "date": "2025-09-10", "title": "远峰科技四大产品线慕尼黑车展首秀，描绘智慧出行新图景 | 远峰科技", "url": "https://www.yftech.com/cn/news/39.html"}, {"vendor": "Nordic", "direction": "生态", "summary": "nRF Connect SDK 包含 Bluetooth Channel Sounding sample，面向 nRF54L15 / nRF54H20 等平台，支持 Initiator/Reflector 配置和测距数据输出。", "date": "2025-08-27", "title": "Bluetooth: Channel Sounding sample", "url": "https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/samples/bluetooth/channel_sounding/README.html"}, {"vendor": "Panasonic Industry / Nordic", "direction": "芯片", "summary": "Panasonic Industry 新闻稿（25.08.2025）：PAN B611-1 模组进入量产并支持 Bluetooth 6.0，同时明确支持 Bluetooth Channel Sounding（用于更精确的距离测量），并指出该模组基于 Nordic nRF54L15，面向 Matter 等复杂应用以及包含 Channel Sounding 在内的算法密集型功能。", "date": "2025-08-25", "title": "Latest Bluetooth module from Panasonic Industry now in mass production and supporting Bluetooth 6.0", "url": "https://industry.panasonic.eu/company/newsroom/pan-b611"}, {"vendor": "立功科技/求远电子", "direction": "生态", "summary": "立功科技/求远电子基于 KW47 做 BLE 单点 CS + 多点监听数字钥匙定位方案，采用双板载 PCB 天线、NXP Handover 和多锚点监听提升车端定位与无感解锁体验。", "date": "2025-08-08", "title": "基于KW47芯片的蓝牙汽车数字钥匙方案", "url": "https://m.elecfans.com/article/6938509.html"}, {"vendor": "Samsung", "direction": "生态", "summary": "Bluetooth SIG 展示两台手机之间的 Channel Sounding 演示，说明手机生态已开始做 CS 互操作展示，但大规模商用仍依赖终端与 OS 普及。", "date": "2025-08-08", "title": "Demo: Bluetooth Channel Sounding in action", "url": "https://www.bluetooth.com/bluetooth-resources/demo-bluetooth-channel-sounding-in-action/"}, {"vendor": "Google / Android / Pixel", "direction": "生态", "summary": "The Verge 报道（2025-06-27）称，随着 2025 年 3 月发布的 Wear OS 5.1 更新，Google 已在 Pixel Watch 3 上静默引入 Bluetooth Channel Sounding 支持，使其成为首批具备该能力的 Android 终端之一。报道指出该能力可依托现有蓝牙硬件改进对其他设备的精确寻物/测距体验，但仍需更多兼容设备与软件更新才能真正启用，属于手机/穿戴平台侧 BLE CS 商用落地的重要公开进展。", "date": "2025-06-27", "title": "Google quietly introduced precise Bluetooth tracking on the Pixel Watch 3 | The Verge", "url": "https://www.theverge.com/news/694246/google-android-pixel-watch-3-bluetooth-6-sounding-tracking-wear-os-update"}, {"vendor": "Bluetooth SIG / Silicon Labs", "direction": "生态", "summary": "Bluetooth SIG 博文（18 June 2025）：《Bluetooth® Channel Sounding: High-precision distance measurement and its implementation》从实现角度介绍 CS 的 PBR/RTT、单天线/多天线路径、以及汽车无钥匙进入、地理围栏、资产管理等用例，并引用 Silicon Labs 讲者在 Bluetooth Tokyo Seminar 2024 的实现要点，可作为 SIG 官方“实现方法/落地”类资料入口。", "date": "2025-06-18", "title": "Bluetooth® Channel Sounding: High-precision distance measurement and its implementation | Bluetooth® Technology Website", "url": "https://www.bluetooth.com/blog/bluetooth-channel-sounding-high-precision-distance-measurement-and-its-implementation/"}, {"vendor": "u-blox", "direction": "芯片", "summary": "u-blox 发布 NORA-B2 相关博客，称其结合 Bluetooth Channel Sounding，可为资产追踪、门禁、实时位置服务等提供安全距离感知。", "date": "2025-06-11", "title": "NORA-B2: Bluetooth LE module with Channel Sounding", "url": "https://www.u-blox.com/en/blogs/tech/nora-b2-bluetooth-le-module-channel-sounding"}, {"vendor": "u-blox", "direction": "芯片", "summary": "u-blox NORA-B2 系列基于 Nordic nRF54L，面向 Bluetooth 6.0 Channel Sounding，定位为高精度、低功耗无线 MCU 模组。", "date": "2025-05-21", "title": "NORA-B2 series Bluetooth LE modules", "url": "https://www.u-blox.com/en/product/nora-b2-series"}, {"vendor": "远峰科技 / ICCE / ICCOA / CCC", "direction": "生态", "summary": "腾讯云开发者社区转载文章（2025-05-06）：介绍远峰科技新一代数字车钥匙基于 BLE 6.0，结合 PBR 与 RTT 测量机制（Channel Sounding 相关测距能力）以提升定位/安全，并提到同时兼容 ICCE/ICCOA/CCC 等协议生态，反映车钥匙产业链对 BLE CS 的落地预期。", "date": "2025-05-06", "title": "远峰科技“全家桶”，打造人性化新体验（转载）", "url": "https://cloud.tencent.com/developer/news/2517608"}, {"vendor": "Ellisys", "direction": "生态", "summary": "Ellisys 技术文章从测试/嗅探角度解释 CS 的 PBR/RTT 交换与安全流程，反映测试仪表生态已开始支持 BLE CS 开发和认证调试。", "date": "2025-04-16", "title": "Bluetooth Channel Sounding", "url": "https://www.ellisys.com/technology/een_bt06.php"}, {"vendor": "Rohde & Schwarz", "direction": "生态", "summary": "R&S 与 7layers 推出/验证蓝牙 RF 一致性测试方案，用于验证 Bluetooth 6.0 Channel Sounding，并被 SIG 列为 RF PHY 6.0 CS 认证测试平台。", "date": "2025-01-15", "title": "罗德与施瓦茨联合 7layer 公司推出蓝牙射频一致性测试解决方案，验证蓝牙信道探测功能", "url": "https://www.rohde-schwarz.com.cn/about/news-press/all-news/7layer-press_releases_detailpage_229356-1540061.html"}, {"vendor": "立功科技/求远电子", "direction": "生态", "summary": "立功科技与求远电子推出 CS + 多节点监听蓝牙汽车数字钥匙方案，基于 KW45 样机，通过中心节点 CS 测距与监听节点 RSSI 做定位，提高无感解锁精度与安全等级。", "date": "2024-12-10", "title": "立功科技与求远电子推出全新蓝牙汽车数字钥匙方案", "url": "https://m.elecfans.com/article/6380741.html"}, {"vendor": "Minew", "direction": "生态", "summary": "深圳 Minew 文章面向 IoT 应用解读 Bluetooth 6.0 Channel Sounding，强调其可为智能锁、资产标签、近距感知 IoT 提供真实距离感知；更偏技术传播与应用观察。", "date": "2024-09-18", "title": "Bluetooth 6.0 Channel Sounding: True Distance Awareness Between Devices", "url": "https://www.minew.com/bluetooth-6-channel-sounding/"}, {"vendor": "Rohde & Schwarz", "direction": "生态", "summary": "Rohde & Schwarz 应用卡：Bluetooth® Low Energy 信道探测（CS）验证/测试方案，基于 R&S CMW 平台 + CMWrun 提供预一致性 RFPHY 测试用例（含稳定相位、伴生信号、ASI 天线切换完整性、相位测量精度等）。文档标注“01.00版 | 2024年1月”。", "date": "2024-01-01", "title": "Bluetooth® Low Energy 信道探测验证（Rohde & Schwarz 应用卡）", "url": "https://cdn.rohde-schwarz.com.cn/pws/dl_downloads/pdm/cl_brochures_and_datasheets/application_card/3647_5149_95/Bluetooth-Low-Energy-channel-sounding-validation_ac_zh-CN_3647-5149-95_v0100.pdf"}], "SIG": [{"vendor": "Bluetooth SIG", "direction": "协议", "summary": "Bluetooth SIG《Bluetooth® Core 6.3 technical overview》技术概述文档：围绕 Core 6.3 的关键增强点给出更细的技术解释，包含 Channel Sounding 的 Inline PCT Transfer（IPT）、PHY-specific RTT Accuracy，以及 HCI 容量扩展与 RF 要求调整等（页面未显式标注发布时间，本次确认日期为运行日；该文档亦提供多语言版本）。", "date": "未知（2026-06-09）", "title": "Bluetooth® Core 6.3 technical overview | Bluetooth® Technology Website", "url": "https://www.bluetooth.com/bluetooth-core-6-3-technical-overview/"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "Bluetooth SIG「Bluetooth® Channel Sounding」英文概述页：聚焦 Find My、数字钥匙等用例，解释 PBR/RTT 的工作原理与安全性，并提到 Bluetooth Ranging Profile（GATT 规范）正在制定中。页面未显式标注发布时间，本次确认日期为运行日。", "date": "未知（2026-06-09）", "title": "Bluetooth® Channel Sounding | Bluetooth® Technology Website", "url": "https://www.bluetooth.com/learn-about-bluetooth/feature-enhancements/channel-sounding/"}, {"vendor": "Bluetooth SIG", "direction": "生态", "summary": "Bluetooth SIG「蓝牙™ Channel Sounding」中文概述页：以 Find My、数字钥匙等为核心用例，解释 PBR/RTT 工作原理与安全性要点，并提到测距配置文件（GATT 规范）正在制定中。", "date": "未知（2026-06-09）", "title": "蓝牙™ Channel Sounding | Bluetooth® Technology Website", "url": "https://www.bluetooth.com/zh-cn/learn-about-bluetooth/feature-enhancements/channel-sounding/"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "Bluetooth 规格列表中已出现 Ranging Profile（RAP）与 Ranging Service（RAS），用于在 GATT 层统一配置测距参数、读取测距结果，并支持更广泛应用互操作。", "date": "未知（2026-05-10）", "title": "Bluetooth Specifications List: Ranging Profile / Ranging Service", "url": "https://www.bluetooth.com/specifications/specs/"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "Bluetooth SIG《Assigned Numbers》PDF（文档内页脚标注 2026-05-19）：包含 Core Specification Name / Version（含 6.3 allocation）等分配信息，可作为协议版本分配与编号的权威参考入口。", "date": "2026-05-19", "title": "Assigned Numbers (2026-05-19) | Bluetooth® Technology Website (PDF)", "url": "https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Assigned_Numbers/out/en/Assigned_Numbers.pdf"}, {"vendor": "Bluetooth SIG", "direction": "生态", "summary": "Bluetooth SIG 资源视频《Shaping the standard that shapes the world》（Video details：07 May 2026）：SIG 领导层主题演讲/路线图类内容，标签包含 Channel sounding、Auracast、LE Audio、High data throughput，适合作为 2026 年 SIG 生态/路线图相关公开视频入口。", "date": "2026-05-07", "title": "Shaping the standard that shapes the world | Bluetooth® Technology Website", "url": "https://www.bluetooth.com/bluetooth-resources/shaping-the-standard-that-shapes-the-world/"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "Core 6.3 新增从 controller 直接向 Host 传输 Channel Sounding phase-correction term（PCT）的能力，减少 Host/Controller 之间的数据传输量与处理开销。", "date": "2026-05-06", "title": "Bluetooth Core Specification 6.3 Feature Overview", "url": "https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-63/out/en/architecture%2C-mixing%2C-and-conventions/core-specification-6-3-feature-overview.html"}, {"vendor": "Bluetooth SIG", "direction": "生态", "summary": "Bluetooth Asia 2026 在深圳举行，SIG 官方总结提到 Nordic、OPPO、Qualcomm、Silicon Labs、ST、Telink、TI、vivo、小米等参展，说明 CS 相关生态在中国/亚太区集中加速展示。", "date": "2026-05-06", "title": "Set the standard. Change the world! A record-breaking Bluetooth Asia 2026", "url": "https://www.bluetooth.com/blog/set-the-standard-change-the-world-a-record-breaking-bluetooth-asia-2026/"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "Bluetooth SIG 博文（06 May 2026）：宣布 Bluetooth® Core 6.3 正式发布，并概述四项关键增强：Channel Sounding 的 Inline PCT Transfer（反射端将相位对齐的 tones 直接转入硬件、减少上报开销）、Channel Sounding 的 PHY-specific RTT Accuracy（可按 PHY 分别上报 RTT 精度）、HCI 容量扩展（Supported Commands bitmask 与 LE Event Mask 扩展，Running Out of Bits）、以及 ACP 与 C/I 限制放宽以对齐 BR/EDR 与 LE 的 RF 要求。文章同时指向 Core 6.3 feature overview paper，作为新特性背景与技术细节参考入口。", "date": "2026-05-06", "title": "Just released: Bluetooth® Core 6.3 | Bluetooth® Technology Website", "url": "https://www.bluetooth.com/blog/just-released-bluetooth-core-6-3/"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "Bluetooth Core Specification 6.3 Adopted（规范页）：提供 Core 6.3 HTML/PDF、changes since previous version、以及包含 CS（Channel Sounding）在内的各类 Test Suite/ICS/TCRL 等配套文档入口，可作为 6.3 版本协议与测试文档的权威索引页。", "date": "2026-05-06", "title": "Core Specification 6.3 Adopted | Bluetooth® Technology Website", "url": "https://www.bluetooth.com/specifications/specs/core-specification-6-3/"}, {"vendor": "Bluetooth SIG", "direction": "生态", "summary": "Bluetooth SIG 博文（11 February 2026）：回顾 2025 并展望 2026，引用 OPPO、Samsung、Sony 等对 Channel Sounding 的市场影响判断（如数字钥匙、寻物等），可作为生态侧对 CS 落地节奏/应用方向的公开观点来源。", "date": "2026-02-11", "title": "A look back at Bluetooth in 2025, and what’s ahead in 2026 | Bluetooth® Technology Website", "url": "https://www.bluetooth.com/blog/a-look-back-at-bluetooth-in-2025-and-whats-ahead-in-2026/"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "Bluetooth SIG 官方博客（2025-11-04）宣布 Bluetooth Core 6.2 发布，直接新增与 BLE Channel Sounding 相关的 `Channel Sounding Amplitude-based Attack Resilience`，用于增强对振幅类 RF 攻击、relay 与 spoofing 的防护；同篇还提到 `LE Test Mode Enhancements` 支持统一且可 OTA 的 LE RF PHY 测试流程，说明 BLE CS 在协议层已从引入基础测距能力继续演进到安全与测试认证增强。", "date": "2025-11-04", "title": "Just released: Bluetooth® Core 6.2", "url": "https://www.bluetooth.com/blog/just-released-bluetooth-core-6-2/"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "Bluetooth Core 6.2 增强 CS 安全能力，重点处理 amplitude-based attack 风险，引入 normalized attack detector metric（NADM）相关机制。", "date": "2025-11-03", "title": "Bluetooth Core Specification 6.2 Feature Overview", "url": "https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-62/out/en/architecture%2C-mixing%2C-and-conventions/core-specification-6-2-feature-overview.html"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "Bluetooth SIG 对 6.1、6.2、6.3 的预告/梳理中指出 CS 正在成为 2026 年重点落地能力，相关应用包括物品寻找、门禁、资产追踪、自动化空间感知。", "date": "2025-09-09", "title": "The Future of Bluetooth Technology", "url": "https://www.bluetooth.com/blog/the-future-of-bluetooth-technology/"}, {"vendor": "Bluetooth SIG", "direction": "生态", "summary": "Bluetooth Market Update 2025 指出，CS 将推动新的精确测距用例；商业重点集中在数字钥匙、物品寻找、访问控制、资产跟踪与室内定位。", "date": "2025-05-14", "title": "Bluetooth Market Update 2025", "url": "https://www.bluetooth.com/learn-about-bluetooth/market-research/"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "Bluetooth SIG Channel Sounding（CS）蓝牙测试套件文档（CS.TS.p2）。用于一致性/资格测试相关的测试用例与结构说明；文档标注 Revision Date: 2025-05-06（TCRL.2025-2）。", "date": "2025-05-06", "title": "Channel Sounding (CS) / Bluetooth® Test Suite (CS.TS.p2)", "url": "https://files.bluetooth.com/wp-content/uploads/dlm_uploads/2025/05/CS.TS_.p2.pdf"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "Bluetooth SIG Generic Access Profile（GAP）蓝牙测试套件文档（GAP.TS.p48）。该版本包含 LE Channel Sounding Security（CS Security L1-L4）等测试用例条目；文档标注 Revision Date: 2025-05-06（TCRL.2025-2）。", "date": "2025-05-06", "title": "Generic Access Profile (GAP) / Bluetooth® Test Suite (GAP.TS.p48)", "url": "https://files.bluetooth.com/wp-content/uploads/dlm_uploads/2025/05/GAP.TS_.p48.pdf"}, {"vendor": "Bluetooth SIG", "direction": "生态", "summary": "Bluetooth SIG 资源页「Emerging Technology Update: Bluetooth® Channel Sounding」：介绍 CS（PBR+RTT）用例、产业生态与路线图，作为 SIG 官方对外科普/生态更新入口。页面显示发布日期 13 March 2025。", "date": "2025-03-13", "title": "Emerging Technology Update: Bluetooth® Channel Sounding", "url": "https://www.bluetooth.com/bluetooth-resources/emerging-technology-update-bluetooth-channel-sounding/"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "Bluetooth SIG LE Radio Physical Layer（RFPHY）蓝牙测试套件文档（RFPHY.TS.p23）。包含对支持 Channel Sounding 的 LE 物理层相关测试与说明（例如 CS 交换使用的射频信道数量等细节）；文档标注 Revision Date: 2025-02-18（TCRL.2025-1）。", "date": "2025-02-18", "title": "LE Radio Physical Layer (RFPHY) / Bluetooth® Test Suite (RFPHY.TS.p23)", "url": "https://files.bluetooth.com/wp-content/uploads/dlm_uploads/2025/02/RFPHY.TS_.p23.pdf"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "Bluetooth 6.0 技术概览明确 CS 是 BLE 的新安全测距特性，运行在已加密 ACL 连接之上；链路双方按 Initiator/Reflector 角色交互，测量通过 controller/HCI 暴露给 Host。", "date": "2025-01-15", "title": "Bluetooth Core Specification 6.0 Feature Overview", "url": "https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-60/out/en/architecture%2C-change-history%2C-and-conventions/core-specification-6-0-feature-overview.html"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "CS 新增专用物理信道与步骤模式（modes 0-3），可在多个 1 MHz 信道上交换 tone / RTT packet；通过随机化、DRBG、sound sequence marker 等机制降低中继/操纵风险。", "date": "2025-01-15", "title": "Bluetooth Core Specification 6.0 Feature Overview", "url": "https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-60/out/en/architecture%2C-change-history%2C-and-conventions/core-specification-6-0-feature-overview.html#UUID-21ebe5e1-c5df-9f05-1b0e-7a201682aef1"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "Bluetooth SIG 开发者文章用系统框图解释 CS 的 PBR、RTT、安全随机化、连接内执行方式，并强调比 RSSI 更稳定、比私有方案更可互操作。", "date": "2024-11-22", "title": "Bluetooth Channel Sounding: A Technical Overview", "url": "https://www.bluetooth.com/blog/bluetooth-channel-sounding-a-technical-overview/"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "Bluetooth SIG 测试套件 PDF：Ranging Service Test Suite（RAS.TS.p0），PDF 头部标注 Revision Date 2024-11-19，用于 Bluetooth Channel Sounding 相关一致性测试。", "date": "2024-11-19", "title": "Ranging Service (RAS) / Bluetooth® Test Suite (RAS.TS.p0)", "url": "https://files.bluetooth.com/wp-content/uploads/dlm_uploads/2024/11/RAS.TS_.p0.pdf"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "Bluetooth SIG 测试套件 PDF：Ranging Profile Test Suite（RAP.TS.p0），PDF 头部标注 Revision Date 2024-11-19，用于 Bluetooth Channel Sounding 相关一致性测试。", "date": "2024-11-19", "title": "Ranging Profile (RAP) / Bluetooth® Test Suite (RAP.TS.p0)", "url": "https://files.bluetooth.com/wp-content/uploads/dlm_uploads/2024/11/RAP.TS_.p0.pdf"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "Bluetooth Core Specification 6.0 正式引入 Channel Sounding（CS），面向安全、精细距离测量；核心目标是用标准 BLE 连接实现厘米级/分米级定位、数字钥匙、Find My、资产跟踪等场景。", "date": "2024-09-03", "title": "Bluetooth SIG Introduces True Distance Awareness", "url": "https://www.bluetooth.com/press/bluetooth-channel-sounding/"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "SIG 在 Core 6.0 发布前提供 Exploring Bluetooth Channel Sounding 视频，覆盖汽车、数字钥匙、Find My 等早期支持与测试结果，是理解发布前生态预热的参考。", "date": "2024-08-07", "title": "Exploring Bluetooth Channel Sounding", "url": "https://www.bluetooth.com/ko-kr/bluetooth-resources/bluetooth-channel-sounding-introduction/"}, {"vendor": "Bluetooth SIG", "direction": "协议", "summary": "Bluetooth SIG 技术白皮书《Bluetooth® Channel Sounding — A Technical Overview》（PDF/资源页）：解释 CS 在 Bluetooth Core 6.0 中的 RTT/PBR、测量流程与实现要点，适合作为协议级技术综述入口。页面显示发布日期 09 July 2024。", "date": "2024-07-09", "title": "Bluetooth® Channel Sounding — A Technical Overview", "url": "https://www.bluetooth.com/bluetooth-resources/bluetooth-channel-sounding-a-technical-overview/"}]}, "generatedFrom": "BLE_CS_协议与商用信息汇总_260627_V10.xlsx", "updatedAt": "2026-07-05"};
+    const vendorList = document.getElementById("vendorList");
+    const tableTitle = document.getElementById("tableTitle");
+    const tableMeta = document.getElementById("tableMeta");
+    const tableHead = document.getElementById("tableHead");
+    const tableBody = document.getElementById("tableBody");
+    const emptyState = document.getElementById("emptyState");
+    const directionFilter = document.getElementById("directionFilter");
+    const searchInput = document.getElementById("searchInput");
+
+    let currentVendor = DATA.vendors[0];
+
+    function vendorRows(vendor) {
+      return DATA.grouped[vendor] || [];
+    }
+
+    function renderVendorButtons() {
+      vendorList.innerHTML = "";
+      DATA.vendors.forEach((vendor) => {
+        const btn = document.createElement("button");
+        btn.className = "vendor-btn" + (vendor === currentVendor ? " active" : "");
+        btn.textContent = vendor;
+        btn.addEventListener("click", () => {
+          currentVendor = vendor;
+          directionFilter.value = "";
+          searchInput.value = "";
+          renderVendorButtons();
+          renderTable();
+        });
+        vendorList.appendChild(btn);
+      });
+    }
+
+    function rowMatches(row) {
+      const direction = directionFilter.value.trim();
+      const query = searchInput.value.trim().toLowerCase();
+      if (direction && row.direction !== direction) return false;
+      if (!query) return true;
+      return [row.title, row.summary, row.url, row.vendor]
+        .join(" ")
+        .toLowerCase()
+        .includes(query);
+    }
+
+    function renderTable() {
+      const rows = vendorRows(currentVendor);
+      const filtered = rows.filter(rowMatches);
+      tableTitle.textContent = currentVendor;
+      tableMeta.textContent = `共 ${rows.length} 条，当前显示 ${filtered.length} 条。`;
+      const showSource = currentVendor === "其他";
+
+      tableHead.innerHTML = showSource
+        ? `
+          <tr>
+            <th style="width: 160px;">来源</th>
+            <th style="width: 86px;">方向</th>
+            <th>摘要</th>
+            <th style="width: 132px;">发布日期</th>
+            <th style="width: 22%;">网址</th>
+          </tr>
+        `
+        : `
+          <tr>
+            <th style="width: 86px;">方向</th>
+            <th>摘要</th>
+            <th style="width: 132px;">发布日期</th>
+            <th style="width: 22%;">网址</th>
+          </tr>
+        `;
+
+      tableBody.innerHTML = "";
+      emptyState.hidden = filtered.length !== 0;
+
+      filtered.forEach((row) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = showSource
+          ? `
+            <td class="col-date">${escapeHtml(row.vendor)}</td>
+            <td class="col-direction">${escapeHtml(row.direction)}</td>
+            <td class="col-summary">
+              <strong>${escapeHtml(row.title)}</strong>
+              <div>${escapeHtml(row.summary)}</div>
+            </td>
+            <td class="col-date">${escapeHtml(row.date)}</td>
+            <td class="col-link"><a href="${escapeAttr(row.url)}" target="_blank" rel="noreferrer">${escapeHtml(row.url)}</a></td>
+          `
+          : `
+            <td class="col-direction">${escapeHtml(row.direction)}</td>
+            <td class="col-summary">
+              <strong>${escapeHtml(row.title)}</strong>
+              <div>${escapeHtml(row.summary)}</div>
+            </td>
+            <td class="col-date">${escapeHtml(row.date)}</td>
+            <td class="col-link"><a href="${escapeAttr(row.url)}" target="_blank" rel="noreferrer">${escapeHtml(row.url)}</a></td>
+          `;
+        tableBody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function escapeAttr(value) {
+      return String(value).replaceAll('"', "&quot;");
+    }
+
+    directionFilter.addEventListener("change", renderTable);
+    searchInput.addEventListener("input", renderTable);
+
+    renderVendorButtons();
+    renderTable();
+  </script>
+</body>
+</html>
